@@ -1,0 +1,6 @@
+name = "EqualityIntervals"
+version = "1.0.0"
+defaultTargets = ["Greedy"]
+
+[[lean_lib]]
+name = "Greedy"

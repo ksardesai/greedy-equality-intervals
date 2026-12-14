@@ -1,0 +1,95 @@
+Equality intervals | Lean proof verification
+14 December 2026
+
+Clean Lake project
+$ sh verify.sh
+Lean (version 4.29.0, arm64-apple-darwin24.6.0, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)
+info: EqualityIntervals: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/9] Built Greedy.Base (6.0s)
+✔ [3/9] Built Greedy.Runs (1.4s)
+✔ [4/9] Built Greedy.Intervals (1.9s)
+✔ [5/9] Built Greedy.Threshold (1.2s)
+✔ [6/9] Built Greedy.Construction (1.2s)
+✔ [7/9] Built Greedy.Uniqueness (617ms)
+✔ [8/9] Built Greedy (844ms)
+Build completed successfully (9 jobs).
+Greedy.greedy_exists_unique (m : Nat) (hm : 3 ≤ m) :
+  ∃ a, Greedy.IsGreedy m a ∧ ∀ (b : Nat → Nat), Greedy.IsGreedy m b → b = a
+Greedy.thanh_conjecture (m : Nat) (hm : 3 ≤ m) (a : Nat → Nat) (g : Greedy.IsGreedy m a) (n : Nat) (hn : 1 ≤ n) :
+  (List.map (fun i => a (n - 1 + i)) (List.range m)).sum = (m + 1) * n ↔
+    ∃ j, Greedy.leftEnd m j ≤ n ∧ n ≤ Greedy.rightEnd m j
+Greedy.conjecture_2_18 (m : Nat) (hm : 3 ≤ m) (n : Nat) (hn : 1 ≤ n) :
+  Greedy.forbiddenSum m n = (m + 1) * n ↔ ∃ j, Greedy.leftEnd m j ≤ n ∧ n ≤ Greedy.rightEnd m j
+Greedy.thanh_length {m : Nat} (hm : 3 ≤ m) (j : Nat) : Greedy.rightEnd m j + 1 = Greedy.leftEnd m j + m ^ (2 * j + 1)
+Greedy.equality_runs (m : Nat) (hm : 3 ≤ m) (first len : Nat) :
+  Greedy.Maximal (fun i => Greedy.win (Greedy.seq m) i m = (m + 1) * (i + 1)) first len ↔
+    ∃ j, first + 1 = Greedy.leftEnd m j ∧ len = m ^ (2 * j + 1)
+Greedy.sum_bounds (m : Nat) (hm : 3 ≤ m) (n : Nat) (hn : 1 ≤ n) :
+  (m + 1) * n ≤ Greedy.forbiddenSum m n ∧ Greedy.forbiddenSum m n < (m + 1) * n + Greedy.tri m
+Greedy.all_thresholds (m : Nat) (hm : 3 ≤ m) (s : Nat) (hs : 1 ≤ s) (hs' : s < Greedy.tri m) (n : Nat) (hn : 1 ≤ n) :
+  Greedy.forbiddenSum m n < (m + 1) * n + s ↔
+    ∃ j,
+      Greedy.offset m s (Greedy.tri m - s) j + (Greedy.tri m - s) * m ^ (2 * j) < n ∧
+        n ≤ Greedy.offset m s (Greedy.tri m - s) (j + 1)
+Greedy.term_bound (m : Nat) (hm : 3 ≤ m) (i : Nat) : Greedy.seq m i ≤ i + 1 + i / m
+Greedy.long_runs (m : Nat) (hm : 3 ≤ m) (first len : Nat) (hlen : m ≤ len) :
+  Greedy.Maximal (Greedy.Hit m (Greedy.seq m)) first len ↔
+    ∃ j, first = Greedy.offset m (Greedy.tri m - 1) 1 j ∧ len = m ^ (2 * j) + m - 1
+Greedy.a394676_runs (first len : Nat) (hlen : 4 ≤ len) :
+  Greedy.Maximal Greedy.OEISHit first len ↔
+    ∃ j, first + 1 = (7 * 16 ^ j - 2) / 5 ∧ first + len = (12 * 16 ^ j + 8) / 5 ∧ len = 16 ^ j + 3
+Greedy.corrected_run :
+  (∀ (n : Nat), 358 ≤ n → n ≤ 616 → Greedy.seq 4 (n - 1) = (5 * n - 1) / 4) ∧
+    Greedy.seq 4 (357 - 1) ≠ (5 * 357 - 1) / 4 ∧ Greedy.seq 4 (617 - 1) ≠ (5 * 617 - 1) / 4
+'Greedy.greedy_exists_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.seq_greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.IsGreedy.unique' depends on axioms: [propext, Quot.sound]
+'Greedy.thanh_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.conjecture_2_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.thanh_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.equality_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.sum_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.all_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.offset_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.offset_closed' depends on axioms: [propext, Quot.sound]
+'Greedy.term_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.long_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.a394676_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Greedy.corrected_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Greedy.Runs
+replaying Greedy.Construction
+replaying Greedy.Intervals
+replaying Greedy.Base
+replaying Greedy.Threshold
+replaying Greedy.Uniqueness
+replaying Greedy
+Completed the build, axiom report and kernel replay.
+Exit status 0
+
+Kernel replay including imported declarations in a fresh environment
+$ lake env leanchecker --verbose --fresh Greedy
+replaying Greedy with --fresh
+Exit status 0
+
+Standalone file
+$ lean -j 1 -DwarningAsError=true EqualityIntervals.lean
+Exit status 0
+All 11 printed statements and 15 axiom reports matched the Lake project exactly.
+
+SHA-256 of the standalone file
+a72c38cb41c9792d25895fb04888733fb72b1ebb913bc4d8853ebe83ade9c0be  EqualityIntervals.lean
+
+SHA-256 of project files
+17e9394a8c79000042aef93e3660a8da15d8c206d0e6df623dd2fd86d7d7ceff  Audit.lean
+09ed5d9fa4969916111646de87de044a70b311be90213c2f7e3f3a083b8b13e2  Greedy/Base.lean
+22b0afb2273cde51629ed78194b72c6f907a06558e7f07adb7cda3297f380049  Greedy/Construction.lean
+0b7a84a7e7b943fe4f1869d221598c1dac6f599dbea1aa9eaaa58728517645df  Greedy/Intervals.lean
+22c830eb96a2787f2e189bc08a2b57bde13235103a9861d3cc86cce0efb64cf5  Greedy/Runs.lean
+b05ba166223a2f76f2f7a51005320087990205f1f13511ff09ff88e23f640c15  Greedy/Threshold.lean
+4beaff2cc570e028be0cfe54dd5d3629051a4de56c1f1c5c23eb0c84c1522523  Greedy/Uniqueness.lean
+c03c48cf3ff21d2cf1748a70f07a83a8980a7744f20f77315967181e4f1f5c34  Greedy.lean
+2bf427ab1feca41112282c129040a1eb9056b7b99a5ec4f77569e7e10bfe9aa3  README.md
+031a6786039f6d132d9ea6b391a9df418c102957ca32942112d2b4736e8b2ec5  lakefile.toml
+651c8accb402b0c071cd336e9d3dc0a55516b1bfb434ddc4801f14936785b1d2  lean-toolchain
+52d447b0748dc67ba1dc03135f85076c70d2a8378944ec8f3747e2836b054c61  verify.sh
