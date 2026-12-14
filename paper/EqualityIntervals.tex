@@ -1,0 +1,337 @@
+% Standalone pdfLaTeX source. Run pdflatex twice to resolve cross-references.
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,booktabs}
+\usepackage[letterpaper,textwidth=5.92in,textheight=8.55in,footskip=26pt,centering]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Equality intervals for greedy sequences avoiding consecutive sums},
+  pdfsubject={A proof of Thanh's interval conjecture and a description of all thresholds}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\doi}[1]{\href{https://doi.org/10.5281/zenodo.#1}{doi:10.5281/zenodo.#1}}
+\newcommand{\oeis}[1]{\href{https://oeis.org/#1}{\textup{#1}}}
+\pagestyle{plain}
+\raggedbottom
+\begin{document}
+\title[Equality intervals for greedy sequences]{Equality intervals for greedy sequences\\
+  avoiding consecutive sums}
+\date{December 14, 2026}
+\begin{abstract}
+Scan the positive integers in order, omitting each sum of $m$ consecutive
+retained terms. Write $b_n$ for the sum beginning at the $n$th retained
+term. For every $m\ge3$ we prove Thanh's conjecture on the maximal
+intervals where $b_n=(m+1)n$. For each integer $1\le s<\binom m2$,
+the indices with $b_n-(m+1)n<s$ form runs of lengths
+$sm,sm^3,sm^5,\ldots$, separated by gaps that also grow by a factor
+of $m^2$. A single comparison at a smaller index determines $m$
+consecutive threshold tests. We also determine all runs of length at
+least $m$ attaining the upper bound for the retained terms. The main
+results are formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The interval problem}
+
+Fix an integer $m\ge3$. Starting with the empty list, examine the positive
+integers in increasing order. Append an integer unless it is the sum of
+$m$ consecutive entries already on the list. Every finite list excludes
+only finitely many candidates, so this rule defines an infinite sequence
+$a_1<a_2<\cdots$. A sum involving a newly appended term exceeds that
+term. Thus appending it cannot create a forbidden representation of any
+earlier entry.
+
+Put
+\[
+ b_n=\sum_{\ell=0}^{m-1}a_{n+\ell}, \qquad
+ T=\binom m2,\qquad c_n=b_n-(m+1)n.
+\]
+For example, when $m=4$ the two sequences begin
+\[
+\begin{aligned}
+ (a_n)&=(1,2,3,4,5,6,7,8,9,11,12,13,15,16,17,19,\ldots),\\
+ (b_n)&=(10,14,18,22,26,30,35,40,45,51,\ldots).
+\end{aligned}
+\]
+The first four equalities $b_n=5n$ occur at $n=6,7,8,9$. The next
+one occurs at $n=90$ and begins a run of $64$ equalities.
+
+Hoàng Xuân Thanh proved $0\le c_n<T$ and related the two extreme values of $c_n$
+at different scales \cite[Theorem~2.14 and Lemma~2.17]{book}. He
+conjectured the following exact description of the zero set
+\cite[Conjecture~4.9]{partii}, \cite[Conjecture~2.18]{book}. All
+intervals in this paper include both endpoints.
+
+\begin{theorem}[Thanh's conjecture]\label{thm:thanh}
+Let $D=T+m-1$. The maximal intervals on which $b_n=(m+1)n$ are
+$[L_j,R_j]$, $j=0,1,\ldots$, where
+\[
+\begin{aligned}
+ L_0&=T, & L_{j+1}&=m^2 L_j-T,\\
+ R_0&=D, & R_{j+1}&=m^2 R_j+D.
+\end{aligned}
+\]
+The interval $[L_j,R_j]$ contains $m^{2j+1}$ integers.
+\end{theorem}
+
+The same argument determines the positions of every value of $c_n$.
+For $1\le s<T$ define a binary word $W_s$ whose $n$th digit is $1$
+if $c_n<s$ and $0$ otherwise. In a word, $x^d$ denotes $d$ copies
+of the digit $x$.
+
+\begin{theorem}[All thresholds]\label{thm:words}
+For every $n\ge1$ we have $0\le c_n<T$. For integers $s,t>0$ with
+$s+t=T$,
+\begin{equation}\label{eq:word}
+ W_s=0^t\,1^{sm}\,0^{tm^2}\,1^{sm^3}\,0^{tm^4}\,1^{sm^5}\cdots .
+\end{equation}
+Pair $j\ge0$ consists of $t m^{2j}$ zeros followed by $s m^{2j+1}$ ones.
+\end{theorem}
+
+In particular, $c_n$ is the number of words $W_s$ with a zero in
+position $n$. When $m=4$, the first pairs of runs in $W_1$, $W_3$ and
+$W_5$ are $0^5 1^4$, $0^3 1^{12}$ and $0^1 1^{20}$, respectively.
+Each subsequent pair multiplies both lengths by $16$.
+
+The sequences $(a_n)$ for $m=3,4$ are \oeis{A394576} and
+\oeis{A394676}, respectively \cite{oeis}. Kimberling and Moses
+\cite[p.~3]{km} proposed the three-term complementary equation with
+the two sequences interchanged. The case $m=3$ also appears in
+Project Euler problem~1017 \cite{euler}. A solution by first
+differences gives a block description in this case
+\cite[Sections~5--6]{solve}.
+
+\section{A comparison at one index}
+
+Each $b_i$ exceeds its last summand, so it is omitted when the scan
+reaches it. Conversely, every omitted integer is a $b_i$ by definition.
+Since $b_{i+1}-b_i=a_{i+m}-a_i\ge m$, the $b_i$ list the omitted
+integers in increasing order. Put
+\[
+ h_i=b_i-i=mi+c_i,\qquad \eta(u)=a_u-u.
+\]
+Exactly $i-1$ omissions precede $b_i$, so $h_i$ counts retained terms
+strictly below $b_i$. In particular $b_i<a_u$ if and only if $h_i<u$.
+Counting the omissions before $a_u$ now gives
+\[
+ \eta(u)=\#\{i\ge1:h_i<u\}, \qquad h_{i+1}-h_i\ge m-1.
+\]
+The counting identity is the inverse relation of Lambek and Moser
+\cite{lm}. Substituting $a_u=u+\eta(u)$ into the definition of $c_n$ gives
+\[
+ c_n=T-n+\sum_{\ell=0}^{m-1}\eta(n+\ell).
+\]
+
+\begin{lemma}\label{lem:compare}
+Let $0\le t\le T$ be an integer. If $1\le n\le t$, then
+$c_n\ge T-t$. Otherwise write $n=t+m(k-1)+r$, where $k\ge1$ and
+$1\le r\le m$. Then
+\begin{equation}\label{eq:compare}
+ c_n<T-t\quad\Longleftrightarrow\quad c_k\ge t.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\eta\ge0$, the sum formula gives $c_n\ge T-n$, proving
+the first assertion. For $n>t$, set $q=mk+t=n+m-r$. By the same
+formula and the definition of $h_k$, it suffices to show
+\[
+ \sum_{\ell=0}^{m-1}\eta(n+\ell)<m(k-1)+r
+ \quad\Longleftrightarrow\quad h_k\ge q.
+\]
+The last $r$ positions of the window $[n,n+m-1]$ begin at $q$.
+
+Suppose $h_k\ge q$. For the first $m-r+1$ indices $u$ of the window
+we have $u\le q\le h_k$, whence $\eta(u)\le k-1$. For the remaining
+$r-1$ indices, $u\le n+m-1\le h_{k+1}$ by the spacing of the $h_i$, whence
+$\eta(u)\le k$. The sum is at most $m(k-1)+r-1$.
+
+Suppose instead that $h_k<q$. The last $r$ indices $u$ satisfy
+$u\ge q>h_k$, so $\eta(u)\ge k$. If $k>1$, then
+\[
+ h_{k-1}\le h_k-(m-1)\le q-m=n-r<n.
+\]
+Consequently $\eta(u)\ge k-1$ throughout the window, a bound that
+also holds for $k=1$. The sum is at least $m(k-1)+r$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:words}]
+We first prove both bounds by strong induction on $n$. The first $m$
+terms are $1,\ldots,m$, so $c_1=T-1$. For $n>1$, apply
+Lemma~\ref{lem:compare} with $t=0$. Since $k=\ceil{n/m}<n$, the
+induction hypothesis $c_k\ge0$ gives $c_n<T$. With $t=T$ the lemma
+gives $c_n\ge0$ immediately if $n\le T$. Otherwise
+$k=\ceil{(n-T)/m}<n$ and $c_k<T$, so \eqref{eq:compare} rules out
+$c_n<0$.
+
+Let $\rho_d$ repeat each digit of a word $d$ times, and let a bar exchange
+zeros and ones. For $s+t=T$ with $s,t>0$, the first $t$ digits of
+$W_s$ vanish. By \eqref{eq:compare}, group $k$ of the remaining digits consists
+of $m$ copies of the complement of digit $k$ of $W_t$. Hence
+\[
+ W_s=0^t \rho_m(\overline{W_t}),\qquad
+ W_t=0^s \rho_m(\overline{W_s}).
+\]
+Substituting the second identity into the first gives
+\begin{equation}\label{eq:fixed}
+ W_s=0^t\,1^{ms}\,\rho_{m^2}(W_s).
+\end{equation}
+Iteration determines arbitrarily long prefixes and gives
+\eqref{eq:word}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:thanh}]
+By the bounds just proved, the ones in $W_1$ mark precisely the
+zeros of $c_n$. The initial pair $0^{T-1}1^m$ has length $D$.
+By \eqref{eq:fixed}, each run $[L_j,R_j]$ of ones gives the next run
+\[
+ [D+m^2(L_j-1)+1,\ D+m^2R_j].
+\]
+Since $D+1-m^2=-T$, these are the stated recurrences. Every intervening
+zero run is nonempty, and \eqref{eq:word} gives the lengths.
+\end{proof}
+
+\section{Long runs at the upper bound}
+
+The other extreme, $c_n=T-1$, controls equality in Thanh's upper
+bound for $a_n$ \cite[Corollary~2.15 and Remark~2.16]{book}. For
+$m=4$ an earlier Lean proof of the upper bound appears in \cite{xor}.
+Define
+\[
+ U_n=n+\floor{\frac{n-1}{m}},\qquad
+ P_j=\bigl(1+m(T-1)\bigr)\frac{m^{2j}-1}{m^2-1}\quad(j\ge0).
+\]
+
+\begin{corollary}\label{cor:runs}
+We have $a_n\le U_n$ for all $n$. The maximal runs of $a_n=U_n$
+of length at least $m$ are exactly
+\begin{equation}\label{eq:runs}
+ [P_j+1,\ P_j+m^{2j}+m-1]\qquad(j\ge0).
+\end{equation}
+Their lengths are $m^{2j}+m-1$.
+\end{corollary}
+
+\begin{proof}
+Since $h_i=mi+c_i\ge mi$, counting $h_i<n$ gives
+$\eta(n)\le\floor{(n-1)/m}$. Write $n-1=mq+r$, $0\le r<m$.
+Of the $m$ floors in the sum of $U_{n+\ell}$, exactly $r$ equal
+$q+1$ and the others equal $q$. Their sum is $n-1$, so
+\[
+ \sum_{\ell=0}^{m-1}\bigl(U_{n+\ell}-a_{n+\ell}\bigr)=T-1-c_n.
+\]
+Each summand is nonnegative. Thus a window of $m$ equalities starts
+at $n$ precisely when $W_{T-1}$ has a zero there.
+
+By \eqref{eq:word}, the zero run in pair $j$ of $W_{T-1}$ has length
+$m^{2j}$. The preceding $j$ pairs occupy
+\[
+ \sum_{i=0}^{j-1}\bigl(1+m(T-1)\bigr)m^{2i}=P_j
+\]
+positions. A maximal run of equalities $[u,v]$ of length at least $m$ gives
+the maximal run $[u,v-m+1]$ of window starts, and conversely.
+Extending the zero runs by $m-1$ positions on the right gives
+\eqref{eq:runs}.
+\end{proof}
+
+For $m=4$, $U_n=\floor{(5n-1)/4}$ and \eqref{eq:runs} becomes
+\[
+ \left[\frac{7\cdot16^j-2}{5},\ \frac{12\cdot16^j+8}{5}\right].
+\]
+This proves the length formula in Conjecture~2 of \oeis{A394676}
+for all maximal runs of length at least four. Shorter runs occur too.
+For instance, $a_{16}=U_{16}=19$ is an isolated equality.
+The first five long runs are
+\begin{center}\small
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+$j$ & First index & Last index & Length\\
+\midrule
+0 & 1 & 4 & 4\\
+1 & 22 & 40 & 19\\
+2 & 358 & 616 & 259\\
+3 & 5\,734 & 9\,832 & 4\,099\\
+4 & 91\,750 & 157\,288 & 65\,539\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $j=2,3,4$, both endpoints in revision 24 of \oeis{A394676}
+are one too large. Thanh's later software \cite{code} already uses
+the corrected endpoints. Indeed, the right endpoint in \eqref{eq:runs}
+simplifies to $\bigl(m(m+2)m^{2j}+m^2\bigr)/(2(m+1))$, the formula
+in that program with its index $k=j+1$.
+
+\section{Formal verification}
+
+The accompanying Lean~4.29.0 development uses only the standard
+library. The sequence starts at index $0$ in Lean, so the term at
+index $i$ is $a_{i+1}$ here. To avoid subtraction in the natural
+numbers, the threshold predicate tests
+$b_{i+1}<(m+1)(i+1)+s$ directly.
+
+In the namespace \texttt{Greedy}, \texttt{greedy\_exists\_unique}
+establishes existence and uniqueness. For Theorem~\ref{thm:thanh},
+\texttt{thanh\_conjecture} identifies the equality set,
+\texttt{equality\_runs} proves maximality and \texttt{thanh\_length}
+gives the lengths. The bounds and word formula of Theorem~\ref{thm:words} are
+\texttt{sum\_bounds} and \texttt{all\_thresholds}. Corollary~\ref{cor:runs}
+combines \texttt{term\_bound} and \texttt{long\_runs}.
+For $m=4$, \texttt{corrected\_run} proves that equality holds throughout
+$[358,616]$ and fails at $357$ and $617$.
+
+\smallskip
+\begingroup\small
+\noindent\textbf{Disclosure.}\quad
+A human initiator requested the investigation, independent checks and
+formal verification. OpenAI Codex (model identified by the initiator
+as GPT~6.3~Astra) selected the problem, developed the proofs, wrote the
+programs and Lean files, and drafted this article. This article has not
+undergone external peer review. No claim of priority is made.\par
+\endgroup
+
+\begin{thebibliography}{9}
+\addtolength{\baselineskip}{-0.45pt}
+\bibitem{solve}
+EulerSolve, \emph{Problem 1017: Complementary Sequences},
+\url{https://eulersolve.org/problem/1017/}.
+
+\bibitem{km}
+C. Kimberling and P. J. C. Moses,
+\emph{Complementary equations with advanced subscripts},
+J. Integer Seq. \textbf{24} (2021),
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL24/Kimberling/kimb23.pdf}{Article 21.3.3}.
+
+\bibitem{lm}
+J. Lambek and L. Moser,
+\href{https://doi.org/10.1080/00029890.1954.11988496}{\emph{Inverse and complementary sequences of natural numbers}},
+Amer. Math. Monthly \textbf{61} (1954), 454--458.
+
+\bibitem{oeis}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+entries \oeis{A394576} and \oeis{A394676}
+(the latter at revision 24, May 21, 2026).
+
+\bibitem{euler}
+Project Euler, \emph{Complementary Sequences}, Problem 1017,
+\url{https://projecteuler.net/problem=1017}.
+
+\bibitem{code}
+H. X. Thanh, \emph{Algorithm for OEIS A394576, A394676 and Generalized
+Forbidden Sums}, version 2, Zenodo, 2026, \doi{22674326}.
+
+\bibitem{partii}
+H. X. Thanh, \emph{Greedy Sequences Avoiding Linear Expressions, Part II:
+Density, Upper Bounds, and the Family $a(k)+a(k+d)$}, Zenodo, 2026,
+\doi{25130320}.
+
+\bibitem{book}
+H. X. Thanh, \emph{Greedy Sequences Avoiding Linear Expressions:
+Results, Proofs, Data and Open Problems}, English edition,
+Zenodo, 2026, \doi{25204338}.
+\bibitem{xor}
+xor2k, \href{https://lefttosolve.com/p/oeis-a394676}{\emph{A394676}, Lean proof of Conjecture~1},
+Left to Solve, November 29, 2026.
+\end{thebibliography}
+\end{document}
