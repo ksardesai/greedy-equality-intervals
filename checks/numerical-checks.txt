@@ -1,0 +1,34 @@
+m= 3   100,000 terms   99,998 windows   2 thresholds   passed
+    n=357   a_n=445   U_n=446
+    n=358   a_n=447   U_n=447
+    n=616   a_n=769   U_n=769
+    n=617   a_n=770   U_n=771
+m= 4   3,000,000 terms   2,999,997 windows   5 thresholds   passed
+    Sum equalities, clipped to sample [(6, 9), (90, 153), (1434, 2457), (22938, 39321), (367002, 629145)]
+    Long runs, clipped to sample      [(1, 4), (22, 40), (358, 616), (5734, 9832), (91750, 157288), (1468006, 2516584)]
+m= 5   100,000 terms   99,996 windows   9 thresholds   passed
+m= 6   100,000 terms   99,995 windows   14 thresholds   passed
+m= 7   100,000 terms   99,994 windows   20 thresholds   passed
+m= 8   100,000 terms   99,993 windows   27 thresholds   passed
+m= 9   100,000 terms   99,992 windows   35 thresholds   passed
+m=10   100,000 terms   99,991 windows   44 thresholds   passed
+m=11   100,000 terms   99,990 windows   54 thresholds   passed
+m=12   100,000 terms   99,989 windows   65 thresholds   passed
+m=13   100,000 terms   99,988 windows   77 thresholds   passed
+m=14   100,000 terms   99,987 windows   90 thresholds   passed
+m=15   100,000 terms   99,986 windows   104 thresholds   passed
+m=16   100,000 terms   99,985 windows   119 thresholds   passed
+m=17   100,000 terms   99,984 windows   135 thresholds   passed
+m=18   100,000 terms   99,983 windows   152 thresholds   passed
+m=19   100,000 terms   99,982 windows   170 thresholds   passed
+m=20   100,000 terms   99,981 windows   189 thresholds   passed
+m=21   100,000 terms   99,980 windows   209 thresholds   passed
+m=22   100,000 terms   99,979 windows   230 thresholds   passed
+m=23   100,000 terms   99,978 windows   252 thresholds   passed
+m=24   100,000 terms   99,977 windows   275 thresholds   passed
+m=25   100,000 terms   99,976 windows   299 thresholds   passed
+m=26   100,000 terms   99,975 windows   324 thresholds   passed
+m=27   100,000 terms   99,974 windows   350 thresholds   passed
+m=28   100,000 terms   99,973 windows   377 thresholds   passed
+m=29   100,000 terms   99,972 windows   405 thresholds   passed
+m=30   100,000 terms   99,971 windows   434 thresholds   passed
